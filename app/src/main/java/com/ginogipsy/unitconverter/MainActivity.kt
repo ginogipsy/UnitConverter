@@ -14,12 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ginogipsy.unitconverter.ui.theme.UnitConverterTheme
-import androidx.compose.ui.text.TextStyle
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
@@ -59,7 +59,8 @@ fun UnitConverter() {
 
     fun convertUnits() {
         val inputValueDouble = inputValue.toDoubleOrNull() ?: 0.0
-        val result = (inputValueDouble * iConversionFactor.doubleValue * 100 / oConversionFactor.doubleValue).roundToInt() /100.0
+        val result =
+            (inputValueDouble * iConversionFactor.doubleValue * 100 / oConversionFactor.doubleValue).roundToInt() / 100.0
         outputValue = result.toString()
     }
 
@@ -81,109 +82,33 @@ fun UnitConverter() {
             label = { Text("Enter Value") }
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Row{
+        Row {
 
             //Here all the UI elements will be stacked next each other
-            Box {
-                Button(onClick = {
-                    iExpanded = true
 
-                }) {
-                    Text(inputUnit)
-                    Icon(
-                        Icons.Default.ArrowDropDown,
-                        contentDescription = "Arrow down"
-                    ) //description for people can't see preview
+            UnitDropdown(
+                label = inputUnit,
+                expanded = iExpanded,
+                onExpandedChange = { iExpanded = it },
+                onUnitSelected = { name, factor ->
+                    inputUnit = name
+                    iConversionFactor.doubleValue = factor
+                    convertUnits()
                 }
-                DropdownMenu(expanded = iExpanded, onDismissRequest = { iExpanded = false }) {
-                    DropdownMenuItem(
-                        text = { Text("Centimeters") },
-                        onClick = {
-                            iExpanded = false
-                            iConversionFactor.doubleValue = 0.01
-                            inputUnit = "Centimeters"
-                            convertUnits()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Meters") },
-                        onClick = {
-                            iExpanded = false
-                            iConversionFactor.doubleValue = 1.00
-                            inputUnit = "Meters"
-                            convertUnits()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Feet") },
-                        onClick = {
-                            iExpanded = false
-                            iConversionFactor.doubleValue = 0.3048
-                            inputUnit = "Feet"
-                            convertUnits()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Millimeters") },
-                        onClick = {
-                            iExpanded = false
-                            iConversionFactor.doubleValue = 0.001
-                            inputUnit = "Millimeters"
-                            convertUnits()
-                        }
-                    )
-                }
-            }
+            )
+
             Spacer(modifier = Modifier.width(16.dp))
-            Box {
-                Button(onClick = {
-                    oExpanded = true
-                }) {
-                    Text(outputUnit)
-                    Icon(
-                        Icons.Default.ArrowDropDown,
-                        contentDescription = "Arrow down"
-                    ) //description for people can't see preview
+
+            UnitDropdown(
+                label = outputUnit,
+                expanded = oExpanded,
+                onExpandedChange = { oExpanded = it },
+                onUnitSelected = { name, factor ->
+                    outputUnit = name
+                    oConversionFactor.doubleValue = factor
+                    convertUnits()
                 }
-                DropdownMenu(expanded = oExpanded, onDismissRequest = { oExpanded = false }) {
-                    DropdownMenuItem(
-                        text = { Text("Centimeters") },
-                        onClick = {
-                            oExpanded = false
-                            oConversionFactor.doubleValue = 0.01
-                            outputUnit = "Centimeters"
-                            convertUnits()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Meters") },
-                        onClick = {
-                            oExpanded = false
-                            oConversionFactor.doubleValue = 1.00
-                            outputUnit = "Meters"
-                            convertUnits()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Feet") },
-                        onClick = {
-                            oExpanded = false
-                            oConversionFactor.doubleValue = 0.3048
-                            outputUnit = "Feet"
-                            convertUnits()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Millimeters") },
-                        onClick = {
-                            oExpanded = false
-                            oConversionFactor.doubleValue = 0.001
-                            outputUnit = "Millimeters"
-                            convertUnits()
-                        }
-                    )
-                }
-            }
+            )
             Spacer(modifier = Modifier.width(16.dp))
             Box {
                 val context = LocalContext.current
@@ -200,7 +125,8 @@ fun UnitConverter() {
                     Toast.makeText(
                         context,
                         "Reset value!",
-                        Toast.LENGTH_SHORT)
+                        Toast.LENGTH_SHORT
+                    )
                         .show()
                 }) {
                     Text("Reset")
@@ -208,8 +134,10 @@ fun UnitConverter() {
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Text("From $inputValue $inputUnit to $outputValue $outputUnit",
-            style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "From $inputValue $inputUnit to $outputValue $outputUnit",
+            style = MaterialTheme.typography.headlineSmall
+        )
     }
 }
 
@@ -217,4 +145,41 @@ fun UnitConverter() {
 @Composable
 fun UnitConverterPreview() {
     UnitConverter()
+}
+
+@Composable
+fun UnitDropdown(
+    label: String,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onUnitSelected: (String, Double) -> Unit
+) {
+    Box {
+        Button(onClick = { onExpandedChange(true) }) {
+            Text(label)
+            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) }
+        ) {
+            // Mappa delle unità per una gestione più snella
+            val units = mapOf(
+                "Centimeters" to 0.01,
+                "Meters" to 1.0,
+                "Feet" to 0.3048,
+                "Millimeters" to 0.001
+            )
+
+            units.forEach { (name, factor) ->
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = {
+                        onUnitSelected(name, factor)
+                        onExpandedChange(false)
+                    }
+                )
+            }
+        }
+    }
 }
