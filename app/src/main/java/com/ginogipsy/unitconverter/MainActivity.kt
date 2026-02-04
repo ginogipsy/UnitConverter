@@ -12,10 +12,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ginogipsy.unitconverter.ui.theme.UnitConverterTheme
+import androidx.compose.ui.text.TextStyle
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
@@ -47,6 +51,12 @@ fun UnitConverter() {
     val iConversionFactor = remember { mutableDoubleStateOf(1.00) }
     val oConversionFactor = remember { mutableDoubleStateOf(1.00) }
 
+    val customTextStyle = TextStyle(
+        fontFamily = FontFamily.Monospace, //Replace with your desired font family
+        fontSize = 32.sp, //Replace with your desired font size
+        color = Color.Red //Replace with your desired text color
+    )
+
     fun convertUnits() {
         val inputValueDouble = inputValue.toDoubleOrNull() ?: 0.0
         val result = (inputValueDouble * iConversionFactor.doubleValue * 100 / oConversionFactor.doubleValue).roundToInt() /100.0
@@ -59,7 +69,7 @@ fun UnitConverter() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         //Here all the UI elements will be stacked below each other
-        Text("Unit Converter")
+        Text("Unit Converter", style = customTextStyle)
         Spacer(modifier = Modifier.height(16.dp))
         OutlinedTextField(
             value = inputValue,
@@ -70,9 +80,9 @@ fun UnitConverter() {
             },
             label = { Text("Enter Value") }
         )
-        Row(
+        Spacer(modifier = Modifier.height(16.dp))
+        Row{
 
-        ) {
             //Here all the UI elements will be stacked next each other
             Box {
                 Button(onClick = {
@@ -123,7 +133,6 @@ fun UnitConverter() {
                         }
                     )
                 }
-
             }
             Spacer(modifier = Modifier.width(16.dp))
             Box {
@@ -180,19 +189,27 @@ fun UnitConverter() {
                 val context = LocalContext.current
                 Button(onClick = {
                     //what button should do on click
+                    iExpanded = false
+                    inputValue = ""
+                    iConversionFactor.doubleValue = 1.00
+                    inputUnit = "Meters"
+                    oExpanded = false
+                    outputValue = ""
+                    oConversionFactor.doubleValue = 1.00
+                    outputUnit = "Meters"
                     Toast.makeText(
                         context,
-                        "Thanks for clicking!",
-                        Toast.LENGTH_SHORT
-                    )
+                        "Reset value!",
+                        Toast.LENGTH_SHORT)
                         .show()
                 }) {
-                    Text("Click Me!")
+                    Text("Reset")
                 }
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Text("From $inputValue $inputUnit to $outputValue $outputUnit")
+        Text("From $inputValue $inputUnit to $outputValue $outputUnit",
+            style = MaterialTheme.typography.headlineSmall)
     }
 }
 
